@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Combative Sticks — Hostage Scenario</title>
+<style>html,body{height:100%;margin:0;background:#000;color:#eee;font-family:Arial,sans-serif}body{display:grid;place-items:center}main{text-align:center;max-width:90vw}h1{font-size:1.2rem;letter-spacing:.13em}p{font-size:.85rem;color:#aaa}progress{width:240px;max-width:80vw;accent-color:#d9ad69}</style></head><body><main><h1>LOADING</h1><progress id="progress" value="0" max="5"></progress><p id="status">Loading game assets…</p></main>
+<script>
+(async function(){
+  const names=["game-part-01.txt", "game-part-02.txt", "game-part-03.txt", "game-part-04.txt", "game-part-05.txt"];
+  const status=document.getElementById('status'),progress=document.getElementById('progress');
+  progress.max=names.length;
+  try{
+    const chunks=await Promise.all(names.map(async name=>{
+      const res=await fetch(new URL(name,location.href),{cache:'no-cache'});
+      if(!res.ok)throw new Error(name+' (HTTP '+res.status+')');
+      const data=new Uint8Array(await res.arrayBuffer());
+      progress.value++;status.textContent='Loaded '+progress.value+' of '+names.length+' parts';
+      return data;
+    }));
+    const total=chunks.reduce((n,b)=>n+b.length,0);
+    if(total!==83583113)throw new Error('Game data size mismatch; upload all five original parts.');
+    const bytes=new Uint8Array(total);let offset=0;
+    for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+    const html=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    document.open();document.write(html);document.close();
+  }catch(error){
+    status.textContent='Could not load game: '+error.message+(location.protocol==='file:'?' — open through GitHub Pages or a local HTTP server.':' — check that all five game-part files are beside index.html.');
+    progress.hidden=true;console.error(error);
+  }
+})();
+</script></body></html>
